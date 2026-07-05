@@ -1,5 +1,6 @@
 using aspnet.Services;
 using aspnet.Data;
+using aspnet.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -12,11 +13,20 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<TodoService>();
 builder.Services.AddDbContext<AppDbContext>(options =>
 options.UseSqlite("Data Source=todos.db")
 );
+
+builder.Services.AddScoped<TodoService>();
+
 builder.Services.AddScoped<AuthService>();
+
+// Bind the "Gemini" config section to GeminiOptions so services can inject IOptions<GeminiOptions>.
+builder.Services.Configure<GeminiOptions>(
+    builder.Configuration.GetSection("Gemini")
+    );
+// Typed HttpClient: the factory injects a properly-managed HttpClient into AiService's ctor.
+builder.Services.AddHttpClient<AiService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(options =>
