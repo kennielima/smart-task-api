@@ -1,10 +1,16 @@
+using System.Security.Claims;
 using aspnet.Models;
 using aspnet.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ActionConstraints;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 namespace aspnet.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
+
 public class AiController : ControllerBase
 {
     private readonly AiService _aiService;
@@ -21,5 +27,13 @@ public class AiController : ControllerBase
         var AiResult = await _aiService.AskGemini(prompt);
         return Ok(AiResult);
     }
-    // if (!ModelState.IsValid) { return BadRequest(ModelState); }
+
+    [HttpGet]
+    [Route("summarize")]
+    public async Task<IActionResult> Summarize()
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var summary = await _aiService.GenerateSummaryAsync(userId);
+        return Ok(summary);
+    }
 }
